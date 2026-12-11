@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Liceo en juego</title>
+  <meta name="description" content="Desafíos entre grados, retos relámpago y un álbum de figuritas para estudiantes, familias y docentes de Colegio Rumbo.">
+  <meta name="theme-color" content="#1E2A78">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Liceo en juego">
+  <meta property="og:description" content="Tres desafíos, cuatro casas y un carpincho que no se pierde ninguno. Jugá, juntá figuritas y contanos qué querés aprender.">
+  <meta property="og:image" content="https://liceo-en-juego.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Saltar al contenido</a>
+
+  <header class="top wrap">
+    <a class="brand" href="#main">
+      <span id="brand-head"></span>
+      <span>
+        <span class="brand-name">Liceo en juego</span>
+        <span class="brand-school" id="brand-school">Colegio Rumbo</span>
+      </span>
+    </a>
+    <nav class="top-nav" aria-label="Secciones">
+      <a href="#desafios" data-t="nav.desafios">Desafíos</a>
+      <a href="#retos" data-t="nav.retos">Retos</a>
+      <a href="#album" data-t="nav.album">Álbum</a>
+      <a href="#contanos" data-t="nav.contanos">Contanos</a>
+    </nav>
+    <div class="top-tools">
+      <a class="house-badge" id="house-badge" href="#elegir"></a>
+      <div class="lang" role="group" data-t-aria="lang.label" aria-label="Idioma">
+        <button type="button" data-lang="es" aria-pressed="true" lang="es">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title" data-t="hero.title">Este año, el liceo se juega en equipo.</h1>
+        <p class="lead" data-t="hero.lead"></p>
+
+        <fieldset class="pick" id="elegir">
+          <legend data-t="role.legend"></legend>
+          <div class="pick-options" id="role-options"></div>
+        </fieldset>
+
+        <fieldset class="pick house-field" id="house-field" hidden>
+          <legend id="house-legend"></legend>
+          <div class="pick-options" id="house-options"></div>
+        </fieldset>
+
+        <div class="quick" id="quick" hidden></div>
+      </div>
+
+      <div class="stage">
+        <p class="bubble" id="bubble" aria-live="polite"></p>
+        <button class="carpi-btn" id="carpi-btn" type="button"></button>
+      </div>
+    </section>
+
+    <section class="section wrap" id="desafios" aria-labelledby="desafios-title">
+      <h2 id="desafios-title" data-t="sec.desafios.title"></h2>
+      <p class="sec-lead" data-t="sec.desafios.lead"></p>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <section class="section wrap" id="retos" aria-labelledby="retos-title">
+      <h2 id="retos-title" data-t="sec.retos.title"></h2>
+      <p class="sec-lead" data-t="sec.retos.lead"></p>
+      <div class="games" id="games"></div>
+    </section>
+
+    <section class="section wrap" id="album" aria-labelledby="album-title">
+      <h2 id="album-title" data-t="sec.album.title"></h2>
+      <p class="sec-lead" data-t="sec.album.lead"></p>
+      <div class="album">
+        <div class="album-top">
+          <div class="progress">
+            <p class="progress-text" id="album-progress"></p>
+            <div class="progress-bar" aria-hidden="true"><span id="album-bar" style="width: 0%"></span></div>
+            <p class="album-hint" id="album-hint"></p>
+          </div>
+          <button class="btn btn-ink" type="button" id="open-pack" hidden></button>
+        </div>
+        <div id="album-sets"></div>
+      </div>
+    </section>
+
+    <section class="survey" id="contanos" aria-labelledby="survey-title">
+      <div class="wrap survey-inner">
+        <div>
+          <h2 id="survey-title" data-t="sec.survey.title"></h2>
+          <p class="sec-lead" data-t="sec.survey.lead"></p>
+          <div class="survey-cta">
+            <a class="btn btn-hl" id="survey-btn" target="_blank" rel="noopener" data-t="survey.btn"></a>
+            <p class="survey-note" id="survey-note"></p>
+          </div>
+        </div>
+        <div class="survey-stage" aria-hidden="true">
+          <p class="bubble" data-t="survey.bubble"></p>
+          <div id="survey-carpi"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="familias" aria-labelledby="fam-title">
+      <h2 id="fam-title" data-t="sec.fam.title"></h2>
+      <ul class="family-list">
+        <li><span class="fam-icon" data-art="oficio"></span><div><h3 data-t="fam.1.t"></h3><p data-t="fam.1.p"></p></div></li>
+        <li><span class="fam-icon" data-art="mentor"></span><div><h3 data-t="fam.2.t"></h3><p data-t="fam.2.p"></p></div></li>
+        <li><span class="fam-icon" data-art="muestras"></span><div><h3 data-t="fam.3.t"></h3><p data-t="fam.3.p"></p></div></li>
+      </ul>
+      <div class="family-cta"><a class="btn btn-ink" id="join-btn" target="_blank" rel="noopener" data-t="fam.join"></a></div>
+    </section>
+
+    <section class="section wrap" id="docentes" aria-labelledby="doc-title">
+      <div class="teach">
+        <div>
+          <h2 id="doc-title" data-t="sec.doc.title"></h2>
+          <p class="sec-lead" data-t="sec.doc.lead"></p>
+          <ul>
+            <li data-t="doc.li1"></li>
+            <li data-t="doc.li2"></li>
+            <li data-t="doc.li3"></li>
+          </ul>
+          <button class="btn btn-ink" type="button" id="show-open" data-t="doc.btn"></button>
+        </div>
+        <div class="mini-board" id="mini-board" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <div class="foot-inner">
+      <div>
+        <p class="made" id="made"></p>
+        <p data-t="footer.privacy"></p>
+      </div>
+      <button class="link-btn" type="button" id="reset-btn" data-t="footer.reset"></button>
+    </div>
+  </footer>
+
+  <button class="pill" type="button" id="pack-pill" hidden></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="dlg" id="dlg-game" aria-labelledby="game-title">
+    <div class="dlg-head">
+      <h2 id="game-title"></h2>
+      <button class="x-btn" type="button" data-close data-t="dlg.close">Cerrar</button>
+    </div>
+    <div class="dlg-body" id="game-body"></div>
+  </dialog>
+
+  <dialog class="dlg" id="dlg-pack" aria-labelledby="pack-title">
+    <div class="dlg-head">
+      <h2 id="pack-title" data-t="pack.title"></h2>
+      <button class="x-btn" type="button" data-close data-t="dlg.close">Cerrar</button>
+    </div>
+    <div class="dlg-body">
+      <div class="pack-stage" id="pack-stage"></div>
+      <div class="pack-foot">
+        <p class="pack-msg" id="pack-msg" aria-live="polite"></p>
+        <button class="btn btn-ink" type="button" id="pack-done" hidden data-t="pack.done"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dlg" id="dlg-figu" aria-labelledby="figu-title">
+    <div class="dlg-head">
+      <h2 id="figu-title"></h2>
+      <button class="x-btn" type="button" data-close data-t="dlg.close">Cerrar</button>
+    </div>
+    <div class="dlg-body viewer">
+      <div class="flip" id="figu-card">
+        <div class="flip-inner">
+          <div class="face front" id="figu-front"></div>
+          <div class="face back" id="figu-back"></div>
+        </div>
+      </div>
+      <div class="viewer-nav">
+        <button class="btn btn-small" type="button" id="figu-prev" data-t="figu.prev"></button>
+        <button class="btn btn-small btn-ink" type="button" id="figu-flip" data-t="figu.flip"></button>
+        <button class="btn btn-small" type="button" id="figu-next" data-t="figu.next"></button>
+        <span class="viewer-pos" id="figu-pos"></span>
+      </div>
+      <p class="fb-src" id="figu-src"></p>
+    </div>
+  </dialog>
+
+  <dialog class="show" id="dlg-show" aria-labelledby="show-title">
+    <div class="show-wrap" id="show-wrap"></div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
