@@ -62,10 +62,11 @@
   save();
 
   /* Textos */
+  var CORTO = CFG.corto || "Rumbo";
   function tx(v, vars) {
     var s = v == null ? "" : typeof v === "string" ? v : (v[S.lang] != null ? v[S.lang] : v.es);
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split("{" + k + "}").join(vars[k]); });
-    return s;
+    return s.split("{centro}").join(CORTO);
   }
   function ui(key, vars) { return tx(D.ui[key] != null ? D.ui[key] : key, vars); }
   function house(id) { return find(D.houses, id); }

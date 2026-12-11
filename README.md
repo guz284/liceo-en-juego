@@ -8,7 +8,7 @@ No usa base de datos. Los puntos y las figuritas quedan en el navegador de cada 
 
 Todo está en `js/config.js`.
 
-- `colegio` es el nombre que aparece en el sitio.
+- `colegio` y `corto` son el nombre completo y el corto del centro (el corto aparece en frases como "Y en Rumbo").
 - `encuesta.es` y `encuesta.en` son los enlaces de Google Forms. Mientras estén vacíos, el botón dice que la encuesta abre en marzo.
 - `whatsapp` es el número del liceo para el botón "Quiero sumarme", con código de país y sin espacios (por ejemplo 59899123456). Si queda vacío, el botón lleva a la encuesta.
 

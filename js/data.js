@@ -125,8 +125,8 @@ window.RUMBO_DATA = (function () {
 
     "sec.album.title": { es: "Álbum de figuritas", en: "Sticker album" },
     "sec.album.lead": {
-      es: "Cada figurita trae un dato de Uruguay o del mundo, y lo que hacemos con eso en Rumbo. Tocá una para darla vuelta.",
-      en: "Each sticker has a fact from Uruguay or the world, and what we do with it at Rumbo. Tap one to flip it."
+      es: "Cada figurita trae un dato de Uruguay o del mundo, y lo que hacemos con eso en {centro}. Tocá una para darla vuelta.",
+      en: "Each sticker has a fact from Uruguay or the world, and what we do with it at {centro}. Tap one to flip it."
     },
     "album.progress": { es: "{n} de {t} pegadas", en: "{n} of {t} collected" },
     "album.open": { es: "Abrir sobre", en: "Open pack" },
@@ -143,7 +143,7 @@ window.RUMBO_DATA = (function () {
     "pill.one": { es: "Tenés 1 sobre", en: "1 pack to open" },
     "pill.many": { es: "Tenés {n} sobres", en: "{n} packs to open" },
     "figu.did": { es: "¿Sabías que…?", en: "Did you know…?" },
-    "figu.rumbo": { es: "Y en Rumbo", en: "And at Rumbo" },
+    "figu.rumbo": { es: "Y en {centro}", en: "And at {centro}" },
     "figu.source": { es: "Fuente", en: "Source" },
     "figu.flip": { es: "Dar vuelta", en: "Flip" },
     "figu.prev": { es: "Anterior", en: "Previous" },
@@ -435,7 +435,7 @@ window.RUMBO_DATA = (function () {
       id: "olimpiada", num: 4, set: "uy",
       title: { es: "La gran Olimpíada", en: "The big Olympiad" },
       fact: { es: "En 2026, la Olimpíada de Robótica, Programación y Videojuegos de Ceibal juntó a más de 9.200 estudiantes y docentes de los 19 departamentos.", en: "In 2026, Ceibal's Robotics, Programming and Video Games Olympiad brought together more than 9,200 students and teachers from all 19 departments." },
-      rumbo: { es: "¿Y si un robot de Rumbo llega a la Olimpíada?", en: "What if a Rumbo robot makes it to the Olympiad?" },
+      rumbo: { es: "¿Y si un robot de {centro} llega a la Olimpíada?", en: "What if a {centro} robot makes it to the Olympiad?" },
       src: { name: "Presidencia de Uruguay", url: "https://www.gub.uy/presidencia/comunicacion/noticias/ceibal-olimpiada-robotica-yamandu-orsi-visita-2026" }
     },
     {
@@ -505,7 +505,7 @@ window.RUMBO_DATA = (function () {
       id: "carpi", num: 14, set: "especial", special: true,
       title: { es: "Carpi", en: "Carpi" },
       fact: { es: "El carpincho es el roedor más grande del mundo. Vive en grupo, nada muy bien y se mete al agua para escapar del peligro.", en: "The capybara is the world's largest rodent. It lives in groups, swims very well and dives into water to escape danger." },
-      rumbo: { es: "Como Carpi, en Rumbo nadie anda solo.", en: "Like Carpi, nobody at Rumbo goes it alone." },
+      rumbo: { es: "Como Carpi, en {centro} nadie anda solo.", en: "Like Carpi, nobody at {centro} goes it alone." },
       src: { name: "Britannica", url: "https://www.britannica.com/animal/capybara" }
     }
   ];
