@@ -5,6 +5,7 @@
   var CFG = window.RUMBO_CONFIG || {};
   var D = window.RUMBO_DATA;
   var A = window.RUMBO_ART;
+  var X = window.RUMBO_X && D.x && window.RUMBO_ACERTIJOS ? window.RUMBO_X : null;
   var KEY = "rumbo.v1";
   var SHOW_KEY = "rumbo.show.v1";
   var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -86,6 +87,8 @@
     if (say) return ui(say.key, say.vars);
     if (!S.role) return ui("carpi.intro");
     if (S.packs.length) return ui("carpi.pack");
+    var xl = X ? X.line() : null;
+    if (xl) return xl;
     if (S.owned.length === D.figus.length) return ui("carpi.full");
     if (S.house && S.house !== "none") return ui("carpi.house", { h: house(S.house).name });
     return ui("carpi." + S.role);
@@ -149,7 +152,10 @@
       hop();
     });
     $("#open-pack").addEventListener("click", openPack);
-    $("#pack-pill").addEventListener("click", openPack);
+    $("#pack-pill").addEventListener("click", function () {
+      if (S.packs.length) openPack();
+      else if (X) X.openGoldPack();
+    });
     $("#show-open").addEventListener("click", openShow);
     $("#survey-btn").addEventListener("click", function (e) {
       if (!surveyUrl()) { e.preventDefault(); return; }
@@ -206,6 +212,19 @@
       if (e.key === "ArrowLeft") { e.preventDefault(); stepViewer(-1); }
       else if (e.key === "ArrowRight") { e.preventDefault(); stepViewer(1); }
     });
+    if (X) X.init(core());
+  }
+
+  // Lo que el nivel experto necesita del sitio
+  function core() {
+    return {
+      S: function () { return S; }, D: D, A: A, CFG: CFG, RM: RM, ICON_OK: ICON_OK, ICON_NO: ICON_NO,
+      $: $, $$: $$, esc: esc, shuffle: shuffle, find: find, pad: pad, rot: rot, starSvg: starSvg,
+      save: save, ui: ui, tx: tx, toast: toast, speak: speak, hop: hop, house: house, houseSuffix: houseSuffix,
+      dlgGame: dlgGame, dlgPack: dlgPack, dlgFigu: dlgFigu, dlgShow: dlgShow, anyOpen: anyOpen,
+      bindShare: bindShare, gameShell: gameShell, openViewerWith: openViewerWith,
+      renderGames: renderGames, renderAlbum: renderAlbum, renderPill: renderPill, updateHero: updateHero
+    };
   }
 
   function onDialogClose() {
@@ -334,6 +353,7 @@
     $$("[data-play]", box).forEach(function (b) {
       b.addEventListener("click", function () { openGame(b.getAttribute("data-play")); });
     });
+    if (X) X.renderGames();
   }
 
   function miniFront(f) {
@@ -369,6 +389,7 @@
       b.addEventListener("click", function () { openViewer(b.getAttribute("data-figu")); });
     });
     if (S.fresh.length && !anyOpen()) { S.fresh = []; save(); }
+    if (X) X.renderAlbum();
   }
 
   function renderSurvey() {
@@ -398,9 +419,11 @@
   }
 
   function renderPill() {
-    var p = $("#pack-pill"), n = S.packs.length;
-    p.hidden = !n || anyOpen();
-    p.textContent = n === 1 ? ui("pill.one") : ui("pill.many", { n: n });
+    var p = $("#pack-pill"), n = S.packs.length, g = X ? X.goldPacks() : 0;
+    p.hidden = !(n + g) || anyOpen();
+    if (n || !g) p.textContent = n + g === 1 ? ui("pill.one") : ui("pill.many", { n: n + g });
+    else p.textContent = g === 1 ? ui("x.pill.gold1") : ui("x.pill.goldN", { n: g });
+    p.classList.toggle("gold", !n && g > 0);
   }
 
   function showScores() {
@@ -470,15 +493,26 @@
   }
 
   /* Visor de figuritas */
-  var vIds = [], vI = 0;
+  var vIds = [], vI = 0, vDraw = null;
   function openViewer(id) {
+    vDraw = null;
     vIds = D.figus.filter(function (f) { return S.owned.indexOf(f.id) > -1; }).map(function (f) { return f.id; });
+    vI = Math.max(0, vIds.indexOf(id));
+    $("#figu-card").classList.remove("gold");
+    drawViewer();
+    dlgFigu.showModal();
+    renderPill();
+  }
+  function openViewerWith(ids, id, draw) {
+    vDraw = draw;
+    vIds = ids;
     vI = Math.max(0, vIds.indexOf(id));
     drawViewer();
     dlgFigu.showModal();
     renderPill();
   }
   function drawViewer() {
+    if (vDraw) { vDraw(vIds[vI], vI, vIds.length); return; }
     var f = find(D.figus, vIds[vI]);
     var card = $("#figu-card");
     card.style.setProperty("--c", figColor(f));
@@ -500,6 +534,15 @@
 
   /* Juegos */
   var gameCleanup = null;
+  function gameShell(title, start) {
+    $("#game-title").textContent = title;
+    var body = $("#game-body");
+    body.innerHTML = "";
+    if (gameCleanup) { gameCleanup(); gameCleanup = null; }
+    if (!dlgGame.open) dlgGame.showModal();
+    renderPill();
+    gameCleanup = start(body) || null;
+  }
   function openGame(id) {
     var g = find(D.gameList, id);
     $("#game-title").textContent = tx(g.title);
@@ -882,8 +925,10 @@
 
   /* Modo show */
   var SH = null;
+  function deckFor(kind) { return kind === "x" && X ? X.showDeck() : shuffle(D.show.slice()); }
   function openShow() {
-    SH = { sc: showScores(), deck: shuffle(D.show.slice()), qi: 0, revealed: false, view: "q", armed: null };
+    var kind = X && X.level() === "x" ? "x" : "c";
+    SH = { sc: showScores(), kind: kind, deck: deckFor(kind), qi: 0, revealed: false, view: "q", armed: null };
     drawShow();
     dlgShow.showModal();
     renderPill();
@@ -893,7 +938,9 @@
   function drawShow() {
     var w = $("#show-wrap");
     w.innerHTML = '<div class="show-head"><h2 id="show-title">' + A.carpiHead + esc(ui("show.title")) + "</h2>" +
-      '<div class="show-tools"><button type="button" class="btn btn-small" data-podium>' + esc(ui("show.podium")) + "</button>" +
+      '<div class="show-tools">' + (X ? '<div class="deck-pick" role="group" aria-label="' + esc(ui("x.show.deck")) + '">' +
+        ["c", "x"].map(function (k) { return '<button type="button" data-deck="' + k + '" aria-pressed="' + (SH.kind === k) + '">' + esc(ui("x.show." + k)) + "</button>"; }).join("") + "</div>" : "") +
+      '<button type="button" class="btn btn-small" data-podium>' + esc(ui("show.podium")) + "</button>" +
       '<button type="button" class="btn btn-small" data-sreset>' + esc(ui("show.reset")) + "</button>" +
       '<button type="button" class="btn btn-small btn-ink" data-sexit>' + esc(ui("show.exit")) + "</button></div></div>" +
       '<div class="scores">' + D.houses.map(function (h, i) {
@@ -906,6 +953,16 @@
       '<div id="show-main" style="display:flex;flex:1"></div>' +
       '<p class="show-help">' + esc(ui("show.help")) + "</p>";
     $("[data-podium]", w).addEventListener("click", function () { setView(SH.view === "podium" ? "q" : "podium"); });
+    $$("[data-deck]", w).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-deck");
+        if (k === SH.kind) return;
+        SH.kind = k; SH.deck = deckFor(k); SH.qi = 0; SH.revealed = false; SH.view = "q";
+        drawShow();
+        var nb = $('[data-deck="' + k + '"]', w);
+        if (nb) nb.focus();
+      });
+    });
     $("[data-sexit]", w).addEventListener("click", function () { dlgShow.close(); });
     var rb = $("[data-sreset]", w);
     rb.addEventListener("click", function () {
@@ -978,7 +1035,7 @@
         '<div class="show-actions"><button type="button" class="btn btn-hl" data-pod>' + esc(ui("show.podium")) + "</button>" +
         '<button type="button" class="btn btn-ink" data-again>' + esc(ui("show.again")) + "</button></div></div>";
       $("[data-pod]", m).addEventListener("click", function () { setView("podium"); });
-      $("[data-again]", m).addEventListener("click", function () { SH.deck = shuffle(D.show.slice()); SH.qi = 0; SH.revealed = false; drawMain(); });
+      $("[data-again]", m).addEventListener("click", function () { SH.deck = deckFor(SH.kind); SH.qi = 0; SH.revealed = false; drawMain(); });
       return;
     }
     var q = SH.deck[SH.qi], letters = "ABCD";
