@@ -510,13 +510,19 @@
     gameCleanup = id === "carpi" ? carpiGame(body) : quizGame(body, id);
   }
 
-  function share(text) {
-    var url = location.origin + location.pathname;
-    if (navigator.share) {
-      navigator.share({ text: text, url: url }).catch(function () { /* cancelado */ });
-      return;
-    }
-    window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener");
+  // "Desafiar a alguien" es un enlace a WhatsApp; en celulares usa el menú de compartir
+  function pageUrl() { return location.origin + location.pathname; }
+  function shareHref(text) { return "https://wa.me/?text=" + encodeURIComponent(text + " " + pageUrl()); }
+  function bindShare(a, text) {
+    a.href = shareHref(text);
+    a.addEventListener("click", function (e) {
+      var top = false;
+      try { top = window.top === window.self; } catch (err) { top = false; }
+      if (navigator.share && top) {
+        e.preventDefault();
+        navigator.share({ text: text, url: pageUrl() }).catch(function () { /* cancelado */ });
+      }
+    });
   }
 
   function parseMap(m) {
@@ -773,11 +779,11 @@
         (S.packs.length ? '<p class="pack-note">' + esc(ui("res.pack")) + "</p>" : "") +
         '<div class="result-actions">' +
         (S.packs.length ? '<button type="button" class="btn btn-hl" data-openpack>' + esc(ui("res.openPack")) + "</button>" : "") +
-        '<button type="button" class="btn btn-ink" data-share>' + esc(ui("res.share")) + "</button>" +
+        '<a class="btn btn-ink" data-share target="_blank" rel="noopener">' + esc(ui("res.share")) + "</a>" +
         '<button type="button" class="btn" data-again>' + esc(ui("res.again")) + "</button></div></div>";
       var op = $("[data-openpack]", root);
       if (op) op.addEventListener("click", openPack);
-      $("[data-share]", root).addEventListener("click", function () { share(ui("share.carpi", { s: total, h: houseSuffix() })); });
+      bindShare($("[data-share]", root), ui("share.carpi", { s: total, h: houseSuffix() }));
       $("[data-again]", root).addEventListener("click", function () { li = 0; draw(); });
       $("#cg-final", root).focus({ preventScroll: true });
     }
@@ -860,13 +866,11 @@
         (gotPack ? '<p class="pack-note">' + esc(ui("res.pack")) + "</p>" : "") +
         '<div class="result-actions">' +
         (S.packs.length ? '<button type="button" class="btn btn-hl" data-openpack>' + esc(ui("res.openPack")) + "</button>" : "") +
-        '<button type="button" class="btn btn-ink" data-share>' + esc(ui("res.share")) + "</button>" +
+        '<a class="btn btn-ink" data-share target="_blank" rel="noopener">' + esc(ui("res.share")) + "</a>" +
         '<button type="button" class="btn" data-again>' + esc(ui("res.again")) + "</button></div></div>";
       var op = $("[data-openpack]", root);
       if (op) op.addEventListener("click", openPack);
-      $("[data-share]", root).addEventListener("click", function () {
-        share(ui("share.quiz", { s: score, t: total, g: title, h: houseSuffix() }));
-      });
+      bindShare($("[data-share]", root), ui("share.quiz", { s: score, t: total, g: title, h: houseSuffix() }));
       $("[data-again]", root).addEventListener("click", function () { i = 0; score = 0; elapsed = 0; q(); });
       $("#qz-res", root).focus({ preventScroll: true });
     }
